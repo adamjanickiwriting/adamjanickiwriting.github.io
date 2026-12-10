@@ -14,6 +14,7 @@ export type Book = {
   wordCount: number;
   paperbackPageCount: number;
   chapters: number;
+  paragraphs: number;
   amazonUrl: string;
   paperbackPrice: number;
   article: string;
