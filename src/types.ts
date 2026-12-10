@@ -10,12 +10,16 @@ export type Book = {
   genre: string;
   tagline: string;
   coverImage: string;
-  statusMessage: string;
   wordCount: number;
   paperbackPageCount: number;
   chapters: number;
   paragraphs: number;
+  sentences: number;
+  characters: number;
   amazonUrl: string;
   paperbackPrice: number;
+  ebookPrice: number;
   article: string;
+  typeface: string;
+  pov: string;
 };

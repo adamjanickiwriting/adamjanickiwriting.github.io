@@ -1,5 +1,6 @@
-import { Alert, Badge, Box, ButtonLink, Icon, ui } from "@adamjanicki/ui";
+import { Accordion, Badge, Box, ButtonLink, Icon, ui } from "@adamjanicki/ui";
 import { external } from "@adamjanicki/ui/icons";
+import { useState } from "react";
 import Markdown from "src/components/Markdown";
 import Page from "src/components/Page";
 import type { Book as BookConfig } from "src/types";
@@ -9,9 +10,11 @@ type Props = {
 };
 
 export default function Book({ book }: Props) {
+  const [statsOpen, setStatsOpen] = useState(false);
+
   return (
     <Page
-      title={book.title}
+      title={book.title.toUpperCase()}
       documentTitle={`${book.title} | Adam Janicki Writing`}
       vfx={{ paddingTop: "xxl", gap: "l" }}
       headerProps={{
@@ -23,7 +26,7 @@ export default function Book({ book }: Props) {
         },
         style: {
           fontSize: "clamp(2.5rem, 4vw, 3.25rem)",
-          letterSpacing: "0.015em",
+          letterSpacing: "0.05em",
           lineHeight: 1,
         },
       }}
@@ -65,17 +68,6 @@ export default function Book({ book }: Props) {
             {book.description}
           </ui.p>
           <Box
-            vfx={{ axis: "x", gap: "s", width: "full", wrap: true }}
-            aria-label="Book details"
-          >
-            <BookStat label="Words" value={book.wordCount.toLocaleString()} />
-            <BookStat
-              label="Pages"
-              value={book.paperbackPageCount.toLocaleString()}
-            />
-            <BookStat label="Chapters" value={book.chapters.toLocaleString()} />
-          </Box>
-          <Box
             vfx={{
               axis: "x",
               align: "center",
@@ -85,16 +77,13 @@ export default function Book({ book }: Props) {
               width: "full",
               padding: "m",
               radius: "rounded",
-              backgroundColor: "muted",
+              border: true,
+              shadow: "subtle",
             }}
           >
-            <Box vfx={{ axis: "y", gap: "xxs" }}>
-              <ui.span vfx={{ fontSize: "s", color: "muted", fontWeight: 6 }}>
-                Paperback · {formatPublicationDate(book.published)}
-              </ui.span>
-              <ui.span vfx={{ fontSize: "l", fontWeight: 8 }}>
-                {formatPrice(book.paperbackPrice)}
-              </ui.span>
+            <Box vfx={{ axis: "x", gap: "l", wrap: true }}>
+              <BookPrice label="Paperback" price={book.paperbackPrice} />
+              <BookPrice label="eBook" price={book.ebookPrice} />
             </Box>
             <ButtonLink
               to={book.amazonUrl}
@@ -105,9 +94,63 @@ export default function Book({ book }: Props) {
               <Icon icon={external} size="xs" aria-hidden />
             </ButtonLink>
           </Box>
-          <Alert type="info" vfx={{ fontWeight: 6 }}>
-            {book.statusMessage}
-          </Alert>
+          <Box
+            vfx={{ axis: "x", gap: "s", width: "full", wrap: true }}
+            aria-label="Book details"
+          >
+            <BookStat
+              label="Pages"
+              value={book.paperbackPageCount.toLocaleString()}
+            />
+            <BookStat label="Chapters" value={book.chapters.toLocaleString()} />
+            <BookStat
+              label="Published"
+              value={formatPublicationDate(book.published, "short")}
+              wide
+            />
+          </Box>
+          <Accordion
+            vfx={{ width: "full", shadow: "subtle" }}
+            drawers={[
+              {
+                label: "Fun stats",
+                open: statsOpen,
+                onOpenChange: setStatsOpen,
+                content: (
+                  <Box
+                    vfx={{
+                      axis: "x",
+                      gap: "m",
+                      wrap: true,
+                      width: "full",
+                      padding: "m",
+                      paddingTop: "none",
+                    }}
+                    aria-label="Detailed book statistics"
+                  >
+                    <DetailedStat label="Point of view" value={book.pov} />
+                    <DetailedStat label="Typeface" value={book.typeface} />
+                    <DetailedStat
+                      label="Paragraphs"
+                      value={book.paragraphs.toLocaleString()}
+                    />
+                    <DetailedStat
+                      label="Sentences"
+                      value={book.sentences.toLocaleString()}
+                    />
+                    <DetailedStat
+                      label="Words"
+                      value={book.wordCount.toLocaleString()}
+                    />
+                    <DetailedStat
+                      label="Characters"
+                      value={book.characters.toLocaleString()}
+                    />
+                  </Box>
+                ),
+              },
+            ]}
+          />
         </Box>
       </Box>
       <Box
@@ -120,12 +163,47 @@ export default function Book({ book }: Props) {
   );
 }
 
-type BookStatProps = {
+type BookPriceProps = {
+  label: string;
+  price: number;
+};
+
+function BookPrice({ label, price }: BookPriceProps) {
+  return (
+    <Box vfx={{ axis: "y", gap: "xxs" }}>
+      <ui.span vfx={{ fontSize: "xs", color: "muted", fontWeight: 6 }}>
+        {label}
+      </ui.span>
+      <ui.span vfx={{ fontSize: "l", fontWeight: 8 }}>
+        {formatPrice(price)}
+      </ui.span>
+    </Box>
+  );
+}
+
+type DetailedStatProps = {
   label: string;
   value: string;
 };
 
-function BookStat({ label, value }: BookStatProps) {
+function DetailedStat({ label, value }: DetailedStatProps) {
+  return (
+    <Box vfx={{ axis: "y", gap: "xxs" }} style={{ flex: "1 1 120px" }}>
+      <ui.span vfx={{ fontSize: "m", fontWeight: 8 }}>{value}</ui.span>
+      <ui.span vfx={{ fontSize: "xs", color: "muted", fontWeight: 6 }}>
+        {label}
+      </ui.span>
+    </Box>
+  );
+}
+
+type BookStatProps = {
+  label: string;
+  value: string;
+  wide?: boolean;
+};
+
+function BookStat({ label, value, wide = false }: BookStatProps) {
   return (
     <Box
       vfx={{
@@ -134,11 +212,19 @@ function BookStat({ label, value }: BookStatProps) {
         padding: "s",
         radius: "subtle",
         border: true,
-        stretch: "even",
+        shadow: "subtle",
       }}
-      style={{ minWidth: 120 }}
+      style={{
+        flex: wide ? "1.4 1 156px" : "1 1 112px",
+        minWidth: wide ? 156 : 112,
+      }}
     >
-      <ui.span vfx={{ fontSize: "l", fontWeight: 8 }}>{value}</ui.span>
+      <ui.span
+        vfx={{ fontSize: "l", fontWeight: 8 }}
+        style={{ whiteSpace: "nowrap" }}
+      >
+        {value}
+      </ui.span>
       <ui.span vfx={{ fontSize: "xs", color: "muted", fontWeight: 6 }}>
         {label}
       </ui.span>
@@ -150,13 +236,15 @@ function formatPrice(price: number) {
   return new Intl.NumberFormat("en-US", {
     style: "currency",
     currency: "USD",
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 0,
   }).format(price);
 }
 
-function formatPublicationDate(date: string) {
+function formatPublicationDate(date: string, month: "long" | "short" = "long") {
   return new Intl.DateTimeFormat("en-US", {
     year: "numeric",
-    month: "long",
+    month,
     day: "numeric",
     timeZone: "UTC",
   }).format(new Date(`${date}T00:00:00Z`));
