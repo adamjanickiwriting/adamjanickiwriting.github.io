@@ -19,7 +19,8 @@ export type Book = {
   amazonUrl: string;
   paperbackPrice: number;
   ebookPrice: number;
-  article: string;
+  summary: string;
   typeface: string;
   pov: string;
+  deepdive: string;
 };

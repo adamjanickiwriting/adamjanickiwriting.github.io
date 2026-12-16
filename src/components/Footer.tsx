@@ -12,7 +12,10 @@ export default function Footer() {
         borderTop: true,
       }}
     >
-      <ui.p vfx={{ fontWeight: 5, margin: "none" }}>© 2026 Adam Janicki</ui.p>
+      <ui.p vfx={{ fontWeight: 5, margin: "none", textAlign: "center" }}>
+        © 2026 Adam Janicki <br />
+        adamjanickiwriting@gmail.com
+      </ui.p>
     </ui.footer>
   );
 }

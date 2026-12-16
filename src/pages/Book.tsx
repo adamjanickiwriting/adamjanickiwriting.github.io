@@ -1,4 +1,13 @@
-import { Accordion, Badge, Box, ButtonLink, Icon, ui } from "@adamjanicki/ui";
+import {
+  Accordion,
+  Alert,
+  Badge,
+  Box,
+  Button,
+  ButtonLink,
+  Icon,
+  ui,
+} from "@adamjanicki/ui";
 import { external } from "@adamjanicki/ui/icons";
 import { useState } from "react";
 import Markdown from "src/components/Markdown";
@@ -9,8 +18,17 @@ type Props = {
   book: BookConfig;
 };
 
+const deepdiveWarning = `In this section, I’m working under the assumption that you’ve either read the book and are curious to learn more, *or* you’ve accepted the fact that you’re willing to have the book spoiled. Either way, you’ve been warned, so let’s proceed\!`;
+
 export default function Book({ book }: Props) {
   const [statsOpen, setStatsOpen] = useState(false);
+  const [showDeepdive, setShowDeepdive] = useState(false);
+
+  let markdown = `# Summary\n\n` + book.summary;
+
+  if (showDeepdive) {
+    markdown += `\n\n# Deep Dive\n\n${deepdiveWarning}\n\n${book.deepdive}`;
+  }
 
   return (
     <Page
@@ -67,7 +85,8 @@ export default function Book({ book }: Props) {
           <ui.p vfx={{ fontSize: "m", color: "muted" }}>
             {book.description}
           </ui.p>
-          <Box
+          <Alert
+            type="info"
             vfx={{
               axis: "x",
               align: "center",
@@ -93,7 +112,7 @@ export default function Book({ book }: Props) {
               View on Amazon
               <Icon icon={external} size="xs" aria-hidden />
             </ButtonLink>
-          </Box>
+          </Alert>
           <Box
             vfx={{ axis: "x", gap: "s", width: "full", wrap: true }}
             aria-label="Book details"
@@ -157,7 +176,18 @@ export default function Book({ book }: Props) {
         vfx={{ width: "full", paddingX: "l", marginX: "auto" }}
         style={{ maxWidth: 820 }}
       >
-        <Markdown>{book.article}</Markdown>
+        <Markdown>{markdown}</Markdown>
+        {!showDeepdive && (
+          <Alert
+            type="warning"
+            vfx={{ axis: "x", align: "center", justify: "between" }}
+          >
+            <ui.span>Warning, spoilers ahead!</ui.span>
+            <Button onClick={() => setShowDeepdive(!showDeepdive)}>
+              Read more
+            </Button>
+          </Alert>
+        )}
       </Box>
     </Page>
   );
@@ -174,7 +204,7 @@ function BookPrice({ label, price }: BookPriceProps) {
       <ui.span vfx={{ fontSize: "xs", color: "muted", fontWeight: 6 }}>
         {label}
       </ui.span>
-      <ui.span vfx={{ fontSize: "l", fontWeight: 8 }}>
+      <ui.span vfx={{ fontSize: "l", color: "default", fontWeight: 8 }}>
         {formatPrice(price)}
       </ui.span>
     </Box>
@@ -220,7 +250,7 @@ function BookStat({ label, value, wide = false }: BookStatProps) {
       }}
     >
       <ui.span
-        vfx={{ fontSize: "l", fontWeight: 8 }}
+        vfx={{ fontSize: "l", color: "default", fontWeight: 8 }}
         style={{ whiteSpace: "nowrap" }}
       >
         {value}
